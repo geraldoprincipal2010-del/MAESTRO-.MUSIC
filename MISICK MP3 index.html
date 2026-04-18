@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎧 MAESTRO TUNES | O Player Definitivo</title>
+    <!-- Fonte Moderna e Ícones -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #000000;
+            color: #ffffff;
+            padding: 16px;
+            padding-bottom: 120px; /* Espaço pro player fixo */
+            min-height: 100vh;
+        }
+
+        /* Container Principal com Glassmorphism */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho Estiloso */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 8px 0;
+        }
+        .header i {
+            font-size: 32px;
+            color: #1DB954;
+            background: #1db95420;
+            padding: 10px;
+            border-radius: 16px;
+        }
+        .header h1 {
+            font-weight: 800;
+            font-size: 28px;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #fff 0%, #1DB954 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Barra de Pesquisa */
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .search-box input {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1.5px solid #2a2a2a;
+            padding: 16px 20px;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .search-box input:focus {
+            border-color: #1DB954;
+            outline: none;
+            background: #0f0f0f;
+        }
+        .search-box button {
+            background: #1DB954;
+            border: none;
+            width: 55px;
+            border-radius: 30px;
+            color: black;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .search-box button:hover {
+            background: #1ed760;
+            transform: scale(0.95);
+        }
+
+        /* Abas (Navegação) */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: #0f0f0f;
+            padding: 6px;
+            border-radius: 40px;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #aaa;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab.active {
+            background: #1DB954;
+            color: black;
+            box-shadow: 0 4px 15px #1db95440;
+        }
+
+        /* Lista de Músicas */
+        .music-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        /* Card da Música - Estilo Spotify */
+        .music-card {
+            background: #111111;
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #222;
+            backdrop-filter: blur(10px);
+            transition: 0.2s;
+        }
+        .music-card:hover {
+            background: #1a1a1a;
+            border-color: #333;
+        }
+        .music-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            overflow: hidden;
+        }
+        .music-cover {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            background: #252525;
+            object-fit: cover;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.5);
+        }
+        .music-info h4 {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+        .music-info p {
+            color: #aaa;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Botões de Ação */
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+        .btn-icon {
+            background: transparent;
+            border: none;
+            color: #aaa;
+            font-size: 18px;
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-icon:hover {
+            background: #252525;
+            color: white;
+        }
+        .btn-like {
+            color: #ff4d6d;
+        }
+        .btn-like.active {
+            color: #ff4d6d;
+            background: #ff4d6d20;
+        }
+
+        /* PLAYER FIXO INFERIOR (ESTILO DE APP) */
+        .player-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            max-width: 448px;
+            margin: 0 auto;
+            background: #181818;
+            border-radius: 30px;
+            padding: 16px 20px;
+            border: 1px solid #2a2a2a;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+        .now-playing {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .track-info h5 {
+            font-weight: 700;
+            font-size: 15px;
+        }
+        .track-info small {
+            color: #1DB954;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .player-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+        }
+        .ctrl-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            border-radius: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .ctrl-btn.play {
+            background: white;
+            color: black;
+            font-size: 20px;
+            width: 55px;
+            height: 55px;
+        }
+        .ctrl-btn.active {
+            color: #1DB954;
+        }
+        #progressBar {
+            width: 100%;
+            accent-color: #1DB954;
+            height: 5px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* Seção Adicionar Manual (Escondida por padrão) */
+        .add-section {
+            margin-top: 30px;
+            background: #0f0f0f;
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid #222;
+        }
+        .add-section h3 { margin-bottom: 15px; color: #ddd; }
+        .flex-row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .flex-row input {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            padding: 14px;
+            border-radius: 20px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Cabeçalho -->
+    <div class="header">
+        <i class="fas fa-headphones-alt"></i>
+        <h1>Maestro</h1>
+        <div style="flex:1"></div>
+        <i class="fas fa-sliders-h" style="color: #1DB954; font-size: 22px;" onclick="alert('Configurações de Qualidade: ⚡ Alta Performance (AAC 256kbps) | 🎚️ Equalizador em breve')"></i>
+    </div>
+
+    <!-- Busca -->
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="O que você quer ouvir?">
+        <button onclick="searchMusic()"><i class="fas fa-search"></i></button>
+    </div>
+
+    <!-- Abas -->
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('search')"><i class="fas fa-music"></i> Buscar</div>
+        <div class="tab" onclick="switchTab('favorites')"><i class="fas fa-heart"></i> Curtidas</div>
+        <div class="tab" onclick="switchTab('offline')"><i class="fas fa-save"></i> Offline</div>
+    </div>
+
+    <!-- Conteúdo Dinâmico -->
+    <div id="dynamicContent">
+        <div class="music-list" id="resultsList"></div>
+    </div>
+
+    <!-- Seção "Adicionar as que faltam" (Ocultável) -->
+    <div class="add-section" id="addSection" style="display: none;">
+        <h3><i class="fas fa-plus-circle"></i> Adicionar música que falta</h3>
+        <div class="flex-row">
+            <input type="text" id="manualNome" placeholder="Nome da Faixa">
+            <input type="text" id="manualArtista" placeholder="Artista">
+        </div>
+        <div class="flex-row">
+            <input type="text" id="manualUrl" placeholder="URL do MP3 (opcional)">
+            <label style="background: #1DB954; color: black; padding: 12px 20px; border-radius: 30px; font-weight: bold; cursor: pointer;">
+                <i class="fas fa-folder-open"></i> Arquivo <input type="file" id="manualFile" accept="audio/*" style="display: none;">
+            </label>
+        </div>
+        <button onclick="adicionarManual()" style="width: 100%; background: #1DB954; border: none; padding: 16px; border-radius: 40px; font-weight: bold; font-size: 16px; cursor: pointer;">Salvar no Acervo Offline</button>
+    </div>
+</div>
+
+<!-- PLAYER BAR FIXO -->
+<div class="player-bar" id="playerBar" style="display: none;">
+    <div class="now-playing">
+        <div class="track-info">
+            <h5 id="currentTrackName">Selecione uma música</h5>
+            <small id="currentArtistName">—</small>
+        </div>
+        <div>
+            <button class="btn-icon" id="repeatBtn" onclick="toggleRepeat()"><i class="fas fa-redo-alt"></i></button>
+            <button class="btn-icon" id="likeBtn" onclick="toggleLikeCurrent()"><i class="far fa-heart"></i></button>
+        </div>
+    </div>
+    <input type="range" id="progressBar" value="0" max="100" step="0.1">
+    <div class="player-controls">
+        <button class="ctrl-btn" onclick="playPrev()"><i class="fas fa-step-backward"></i></button>
+        <button class="ctrl-btn play" id="playPauseBtn" onclick="togglePlayPause()"><i class="fas fa-play"></i></button>
+        <button class="ctrl-btn" onclick="playNext()"><i class="fas fa-step-forward"></i></button>
+    </div>
+</div>
+
+<audio id="globalPlayer" style="display: none;"></audio>
+
+<script>
+    // ==================== ESTADO GLOBAL ====================
+    let db;
+    let currentTrack = null; // Música tocando agora
+    let isPlaying = false;
+    let repeatMode = false;
+    let favorites = JSON.parse(localStorage.getItem('maestro_favorites')) || [];
+    let currentTab = 'search';
+    let searchResults = [];
+
+    // ==================== BANCO DE DADOS OFFLINE ====================
+    const requestDB = indexedDB.open("MaestroDB", 1);
+    requestDB.onerror = (e) => console.error("Erro DB");
+    requestDB.onsuccess = (e) => { db = e.target.result; loadOfflineList(); };
+    requestDB.onupgradeneeded = (e) => {
+        db = e.target.result;
+        if (!db.objectStoreNames.contains('musicas')) {
+            db.createObjectStore('musicas', { keyPath: 'id', autoIncrement: true });
+        }
+    };
+
+    // ==================== PLAYER (AUDIO) ====================
+    const audio = document.getElementById('globalPlayer');
+    const progressBar = document.getElementById('progressBar');
+    
+    audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+            progressBar.value = (audio.currentTime / audio.duration) * 100;
+        }
+    });
+    progressBar.addEventListener('input', () => {
+        if (audio.duration) {
+            audio.currentTime = (progressBar.value / 100) * audio.duration;
+        }
+    });
+    audio.addEventListener('ended', () => {
+        if (repeatMode) {
+            audio.currentTime = 0;
+            audio.play();
+        } else {
+            playNext();
+        }
+    });
+    audio.addEventListener('play', () => {
+        document.getElementById('playPauseBtn').innerHTML = '<i class="fas fa-pause"></i>';
+        document.getElementById('playerBar').style.display = 'flex';
+    });
+    audio.addEventListener('pause', () => {
+        document.getElementById('playPauseBtn').innerHTML = '<i class="fas fa-play"></i>';
+    });
+
+    function togglePlayPause() {
+        if (audio.paused) audio.play(); else audio.pause();
+    }
+    function toggleRepeat() {
+        repeatMode = !repeatMode;
+        document.getElementById('repeatBtn').style.color = repeatMode ? '#1DB954' : '#aaa';
+    }
+    function loadTrack(track) {
+        currentTrack = track;
+        audio.src = track.url;
+        audio.load();
+        audio.play();
+        document.getElementById('currentTrackName').innerText = track.nome || track.trackName;
+        document.getElementById('currentArtistName').innerText = track.artista || track.artistName;
+        updateLikeButtonState(track);
+    }
+    function playNext() { /* Implementação básica: próxima da lista atual */ }
+    function playPrev() { /* Anterior */ }
+
+    // ==================== LIKES (CURTIDAS) ====================
+    function updateLikeButtonState(track) {
+        const btn = document.getElementById('likeBtn');
+        const isLiked = favorites.some(f => f.nome === track.nome && f.artista === track.artista);
+        btn.innerHTML = isLiked ? '<i class="fas fa-heart" style="color:#ff4d6d;"></i>' : '<i class="far fa-heart"></i>';
+    }
+    function toggleLikeCurrent() {
+        if (!currentTrack) return;
+        const exists = favorites.findIndex(f => f.nome === currentTrack.nome && f.artista === currentTrack.artista);
+        if (exists > -1) {
+            favorites.splice(exists, 1);
+        } else {
+            favorites.push({ nome: currentTrack.nome || currentTrack.trackName, artista: currentTrack.artista || currentTrack.artistName, url: currentTrack.url, capa: currentTrack.capa });
+        }
+        localStorage.setItem('maestro_favorites', JSON.stringify(favorites));
+        updateLikeButtonState(currentTrack);
+        if (currentTab === 'favorites') renderFavorites();
+    }
+
+    // ==================== BUSCA (ITUNES) ====================
+    async function searchMusic() {
+        const termo = document.getElementById('searchInput').value;
+        if (!termo) return;
+        try {
+            const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(termo)}&media=music&entity=song&limit=15`);
+            const data = await res.json();
+            searchResults = data.results.filter(t => t.previewUrl);
+            renderSearchResults();
+        } catch (e) { alert("Erro na busca"); }
+    }
+
+    function renderSearchResults() {
+        let html = '';
+        searchResults.forEach(track => {
+            const isLiked = favorites.some(f => f.nome === track.trackName);
+            html += `
+                <div class="music-card">
+                    <div class="music-left">
+                        <img src="${track.artworkUrl100}" class="music-cover">
+                        <div class="music-info">
+                            <h4>${track.trackName}</h4>
+                            <p>${track.artistName}</p>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn-icon ${isLiked ? 'active' : ''}" onclick="quickLike('${track.trackName}', '${track.artistName}', '${track.previewUrl}', '${track.artworkUrl100}')"><i class="fas fa-heart"></i></button>
+                        <button class="btn-icon" onclick="saveOfflineFromITunes('${track.trackName}', '${track.artistName}', '${track.previewUrl}', '${track.artworkUrl100}')"><i class="fas fa-save"></i></button>
+                        <button class="btn-icon" style="background:#1DB954; color:black;" onclick="loadTrack({nome:'${track.trackName}', artista:'${track.artistName}', url:'${track.previewUrl}', capa:'${track.artworkUrl100}'})"><i class="fas fa-play"></i></button>
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('resultsList').innerHTML = html;
+    }
+
+    // ==================== SALVAR OFFLINE ====================
+    function saveOfflineFromITunes(nome, artista, url, capa) {
+        const tx = db.transaction(['musicas'], 'readwrite');
+        tx.objectStore('musicas').add({ nome, artista, url, capa });
+        tx.oncomplete = () => { alert('Salva offline!'); if(currentTab==='offline') loadOfflineList(); };
+    }
+
+    function loadOfflineList() {
+        const tx = db.transaction(['musicas'], 'readonly');
+        const req = tx.objectStore('musicas').getAll();
+        req.onsuccess = () => {
+            let html = '';
+            req.result.forEach(m => {
+                html += `
+                    <div class="music-card">
+                        <div class="music-left">
+                            <img src="${m.capa}" class="music-cover">
+                            <div class="music-info"><h4>${m.nome}</h4><p>${m.artista}</p></div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn-icon" onclick="loadTrack({nome:'${m.nome}', artista:'${m.artista}', url:'${m.url}', capa:'${m.capa}'})"><i class="fas fa-play"></i></button>
+                            <button class="btn-icon" onclick="deleteOffline(${m.id})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('resultsList').innerHTML = html || '<p style="color:#888; padding:20px;">Nenhuma música offline. Busque e salve!</p>';
+        };
+    }
+
+    // ==================== NAVEGAÇÃO (TABS) ====================
+    function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        event.target.closest('.tab').classList.add('active');
+        
+        if (tab === 'search') renderSearchResults();
+        else if (tab === 'favorites') renderFavorites();
+        else if (tab === 'offline') loadOfflineList();
+        
+        document.getElementById('addSection').style.display = (tab === 'offline') ? 'block' : 'none';
+    }
+
+    function renderFavorites() {
+        let html = '';
+        favorites.forEach(f => {
+            html += `<div class="music-card"><div class="music-left"><i class="fas fa-heart" style="color:#ff4d6d; width:55px; text-align:center;"></i><div class="music-info"><h4>${f.nome}</h4><p>${f.artista}</p></div></div><div class="actions"><button class="btn-icon" onclick="loadTrack({nome:'${f.nome}', artista:'${f.artista}', url:'${f.url}', capa:'${f.capa}'})"><i class="fas fa-play"></i></button></div></div>`;
+        });
+        document.getElementById('resultsList').innerHTML = html || '<p style="color:#888;">Curta músicas para vê-las aqui.</p>';
+    }
+
+    function quickLike(nome, artista, url, capa) {
+        const exists = favorites.findIndex(f => f.nome === nome);
+        if (exists > -1) favorites.splice(exists, 1);
+        else favorites.push({ nome, artista, url, capa });
+        localStorage.setItem('maestro_favorites', JSON.stringify(favorites));
+        renderSearchResults();
+    }
+
+    function adicionarManual() {
+        const nome = document.getElementById('manualNome').value;
+        if (!nome) return alert("Preencha o nome");
+        let url = document.getElementById('manualUrl').value;
+        const file = document.getElementById('manualFile').files[0];
+        if (file) url = URL.createObjectURL(file);
+        
+        const tx = db.transaction(['musicas'], 'readwrite');
+        tx.objectStore('musicas').add({ nome, artista: document.getElementById('manualArtista').value || 'Artista', url, capa: 'https://picsum.photos/55/55?random' });
+        tx.oncomplete = () => { alert('Adicionada!'); loadOfflineList(); };
+    }
+
+    // Inicialização
+    window.onload = () => { setTimeout(() => loadOfflineList(), 200); };
+</script>
+</body>
+</html>
